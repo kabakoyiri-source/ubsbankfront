@@ -32,7 +32,7 @@ function Login() {
       if (!active) return
       setRemember(false)
       setMemoryAvailable(false)
-      setMemoryMessage("Saving credentials is unavailable in this browser. You can still log in normally.")
+      setMemoryMessage('La mémorisation est indisponible dans ce navigateur. Vous pouvez vous connecter normalement.')
     }).finally(() => { if (active) setReadingSavedLogin(false) })
     return () => { active = false }
   }, [])
@@ -46,7 +46,7 @@ function Login() {
       setSavedLogin(false)
       if (clearFields) { setEmail(''); setPassword('') }
     } catch {
-      setMemoryMessage("Unable to remove saved credentials. Try again.")
+      setMemoryMessage('Impossible d’effacer les identifiants mémorisés. Réessayez.')
     } finally { setForgetting(false) }
   }
 
@@ -66,7 +66,7 @@ function Login() {
           else await forgetRememberedLogin()
         }
       } catch {
-        loginMemoryError = "You are logged in, but your credentials could not be saved on this device."
+        loginMemoryError = 'Connexion réussie, mais les identifiants n’ont pas pu être mémorisés sur cet appareil.'
       }
       navigate('/', { replace: true, state: loginMemoryError ? { loginMemoryError } : undefined })
     } else {
@@ -82,7 +82,7 @@ function Login() {
           <div className="auth-logo">
             <img src="/images/logo-wordmark.png" alt="UBS Logo" className="logo-icon" />
           </div>
-          <h2>E-banking login</h2>
+          <h2>Connexion e-banking</h2>
         </div>
 
         {(error || supabaseConfigurationError) && (
@@ -109,7 +109,7 @@ function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="Enter your email"
+              placeholder="Entrez votre email"
               className="form-input"
             />
           </div>
@@ -117,7 +117,7 @@ function Login() {
           <div className="form-group">
             <label htmlFor="login-password">
               <FiLock size={18} />
-              Password
+              Mot de passe
             </label>
             <input
               id="login-password"
@@ -128,7 +128,7 @@ function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              placeholder="Enter your password"
+              placeholder="Entrez votre mot de passe"
               className="form-input"
             />
           </div>
@@ -141,10 +141,10 @@ function Login() {
                   if (event.target.checked) setRemember(true)
                   else forget(false)
                 }} />
-              <span>Remember my credentials on this device</span>
+              <span>Mémoriser mes identifiants sur cet appareil</span>
             </label>
-            <p className="remember-login-help">Use this on your personal device. Your credentials will be filled in the next time you log in.</p>
-            {savedLogin && <button type="button" className="forget-login" disabled={loading || forgetting} onClick={() => forget()}>Forget my credentials</button>}
+            <p className="remember-login-help">À utiliser sur votre appareil personnel. Les champs seront préremplis à votre prochaine connexion.</p>
+            {savedLogin && <button type="button" className="forget-login" disabled={loading || forgetting} onClick={() => forget()}>Oublier mes identifiants</button>}
             {memoryMessage && <p className="remember-login-message" role="status">{memoryMessage}</p>}
           </div>
 
@@ -153,15 +153,15 @@ function Login() {
             className="btn btn-secondary btn-block btn-auth" 
             disabled={loading || readingSavedLogin || forgetting}
           >
-            {readingSavedLogin ? <span>Loading…</span> : loading ? (
+            {readingSavedLogin ? <span>Chargement…</span> : loading ? (
               <>
                 <span className="spinner"></span>
-                <span>Logging in...</span>
+                <span>Connexion...</span>
               </>
             ) : (
               <>
                 <FiLogIn size={18} />
-                <span>Log in</span>
+                <span>Se connecter</span>
               </>
             )}
           </button>
@@ -169,10 +169,10 @@ function Login() {
 
         <div className="auth-footer">
           <p>
-            Don’t have an account?{' '}
+            Pas encore de compte ?{' '}
             <Link to="/register" className="auth-link">
               <FiUserPlus size={16} />
-              Sign up
+              S'inscrire
             </Link>
           </p>
         </div>

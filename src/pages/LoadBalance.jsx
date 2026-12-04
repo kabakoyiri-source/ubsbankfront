@@ -6,7 +6,6 @@ import AmountInput from '../components/AmountInput'
 import { formatAmount } from '../services/money'
 import { useAuth } from '../contexts/AuthContext'
 import './LoadBalance.css'
-import { getPreferredCurrency, setPreferredCurrency } from '../services/currency'
 
 function LoadBalance() {
   const navigate = useNavigate()
@@ -20,7 +19,7 @@ function LoadBalance() {
     recipientName: '',
     iban: '',
     reason: '',
-    currency: getPreferredCurrency()
+    currency: 'CHF'
   })
   
   // Mock Credit Card Data (Not sent to backend)
@@ -54,13 +53,12 @@ function LoadBalance() {
         setClients(clientsData)
       }
     } catch (error) {
-      console.error("Unable to load beneficiaries:", error)
+      console.error('Erreur lors du chargement des clients:', error)
     }
   }
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    if (name === 'currency') setPreferredCurrency(value)
     setFormData({
       ...formData,
       [name]: value
@@ -137,26 +135,26 @@ function LoadBalance() {
 
     const amount = parseFloat(formData.amount)
     if (!amount || amount <= 0) {
-      setError("Enter a valid amount")
+      setError('Veuillez entrer un montant valide')
       return
     }
 
     if (operationType === 'deposit') {
       // Validate Mock Card Data
       if (!cardData.cardNumber || cardData.cardNumber.length < 19) {
-        setError("Enter a valid card number")
+        setError('Veuillez entrer un numéro de carte valide')
         return
       }
       if (!cardData.cardHolder) {
-        setError("Enter the cardholder’s name")
+        setError('Veuillez entrer le nom du titulaire')
         return
       }
       if (!cardData.expiryDate || cardData.expiryDate.length < 5) {
-        setError("Enter a valid expiry date (MM/YY)")
+        setError('Veuillez entrer une date d\'expiration valide (MM/YY)')
         return
       }
       if (!cardData.cvc || cardData.cvc.length < 3) {
-        setError("Enter a valid CVC")
+        setError('Veuillez entrer un CVC valide')
         return
       }
       // Show Security Modal
@@ -175,7 +173,7 @@ function LoadBalance() {
       setShowSecurityModal(false)
       await processTransaction()
     } else {
-      setSecurityError("Incorrect security code")
+      setSecurityError('Code de sécurité incorrect')
     }
   }
 
@@ -191,23 +189,23 @@ function LoadBalance() {
           type: 'deposit',
           amount: amount,
           currency: formData.currency,
-          reason: formData.reason || "Balance top-up",
+          reason: formData.reason || 'Rechargement de solde',
           // Note: Card data is intentionally NOT sent to backend
         }
       } else {
         // Validation spécifique au transfert
         if (!formData.clientId && !formData.recipientName.trim()) {
-          setError("Select an existing beneficiary or enter the recipient’s name")
+          setError('Veuillez sélectionner un client existant ou entrer le nom du destinataire')
           setLoading(false)
           return
         }
         if (!formData.clientId && !formData.iban.trim()) {
-          setError("Enter the recipient’s IBAN")
+          setError('Veuillez entrer l\'IBAN du destinataire')
           setLoading(false)
           return
         }
         if (!formData.reason.trim()) {
-          setError("Enter a transfer reference")
+          setError('Veuillez entrer le motif du transfert')
           setLoading(false)
           return
         }
@@ -215,8 +213,7 @@ function LoadBalance() {
         payload = {
           type: 'deposit',
           amount: amount,
-          description: formData.description || "Manual transfer",
-          currency: formData.currency,
+          description: formData.description || 'Transfert manuel',
           ...(formData.clientId && { clientId: formData.clientId }),
           recipientName: formData.recipientName,
           iban: formData.iban,
@@ -224,23 +221,21 @@ function LoadBalance() {
         }
       }
       
-      console.log("Payload sent:", payload)
+      console.log('Payload envoyé:', payload)
       
       const response = await api.post('/operations', payload)
 
       if (response.data.success) {
-        setPreferredCurrency(formData.currency)
-        if (response.data.balances) setUser(previous => previous ? { ...previous, balances: response.data.balances } : previous)
         const successMessage = operationType === 'deposit' 
-          ? "Balance topped up successfully"
-          : "Transfer completed successfully"
-        navigate('/', { state: { message: successMessage, currency: formData.currency } })
+          ? 'Solde chargé avec succès' 
+          : 'Transfert effectué avec succès'
+        navigate('/', { state: { message: successMessage } })
       }
     } catch (err) {
-      console.error("Transaction error:", err)
+      console.error('Erreur transaction:', err)
       setError(
         err.response?.data?.message || 
-        "An error occurred during the transaction"
+        'Une erreur est survenue lors de la transaction'
       )
     } finally {
       setLoading(false)
@@ -254,12 +249,12 @@ function LoadBalance() {
           <button
             onClick={() => navigate('/')}
             className="back-button"
-            aria-label="Back"
+            aria-label="Retour"
           >
             <FiArrowLeft size={20} />
           </button>
           <div className="header-content">
-            <h1>{operationType === 'deposit' ? "Top up my balance" : "Make a transfer"}</h1>
+            <h1>{operationType === 'deposit' ? 'Charger mon solde' : 'Effectuer un transfert'}</h1>
           </div>
         </div>
       </div>
@@ -272,21 +267,21 @@ function LoadBalance() {
 
       <form onSubmit={handleInitialSubmit} className="load-balance-form">
         <div className="operation-type-selector">
-          <h3>Transaction type</h3>
+          <h3>Type d'opération</h3>
           <div className="type-buttons">
             <button
               type="button"
               className={`type-btn ${operationType === 'deposit' ? 'active' : ''}`}
               onClick={() => handleOperationTypeChange('deposit')}
             >
-              Top up balance
+              Charger le solde
             </button>
             <button
               type="button"
               className={`type-btn ${operationType === 'transfer' ? 'active' : ''}`}
               onClick={() => handleOperationTypeChange('transfer')}
             >
-              Manual transfer
+              Transfert manuel
             </button>
           </div>
         </div>
@@ -300,13 +295,13 @@ function LoadBalance() {
           }}>
             <h2 style={{ margin: 0 }}>
               {operationType === 'deposit' 
-                ? "Top-up details"
-                : "Transfer details"}
+                ? 'Informations de rechargement' 
+                : 'Informations de transfert'}
             </h2>
           </div>
 
           <div className="form-group" style={{ marginTop: '20px' }}>
-            <label htmlFor="currency">Currency <span className="required">*</span></label>
+            <label htmlFor="currency">Devise <span className="required">*</span></label>
             <select
               id="currency"
               name="currency"
@@ -314,22 +309,22 @@ function LoadBalance() {
               onChange={handleChange}
               required
             >
-              <option value="CHF">Swiss franc (CHF)</option>
+              <option value="CHF">Franc Suisse (CHF)</option>
               <option value="EUR">Euro (EUR)</option>
-              <option value="USD">US dollar (USD)</option>
+              <option value="USD">Dollar US (USD)</option>
             </select>
           </div>
 
           <div className="form-group">
             <label htmlFor="amount">
-              Amount <span className="required">*</span>
+              Montant <span className="required">*</span>
             </label>
             <AmountInput
               id="amount"
               name="amount"
               value={formData.amount}
               onValueChange={amount => { setFormData(previous => ({ ...previous, amount })); setError('') }}
-              placeholder="0.00"
+              placeholder="0,00"
               required
             />
           </div>
@@ -337,20 +332,20 @@ function LoadBalance() {
           {/* Credit Card Fields for Deposit */}
           {operationType === 'deposit' && (
             <div className="credit-card-section">
-              <h3 className="subsection-title">Payment card</h3>
+              <h3 className="subsection-title">Carte de Paiement</h3>
               <div className="form-group">
-                <label>Cardholder name</label>
+                <label>Nom du titulaire</label>
                 <input
                   type="text"
                   name="cardHolder"
                   value={cardData.cardHolder}
                   onChange={handleCardChange}
-                  placeholder="FULL NAME"
+                  placeholder="NOM PRENOM"
                   required
                 />
               </div>
               <div className="form-group">
-                <label>Card number</label>
+                <label>Numéro de carte</label>
                 <input
                   type="text"
                   name="cardNumber"
@@ -363,7 +358,7 @@ function LoadBalance() {
               </div>
               <div className="form-row">
                 <div className="form-group half">
-                  <label>Expiry date</label>
+                  <label>Date d'exp.</label>
                   <input
                     type="text"
                     name="expiryDate"
@@ -394,19 +389,19 @@ function LoadBalance() {
           {operationType === 'transfer' && (
             <>
               <div className="form-group">
-                <label htmlFor="clientId">Beneficiary (optional)</label>
+                <label htmlFor="clientId">Bénéficiaire (optionnel)</label>
                 <select
                   id="clientId"
                   name="clientId"
                   value={formData.clientId}
                   onChange={handleChange}
                 >
-                  <option value="">Select an existing beneficiary...</option>
+                  <option value="">Sélectionner un client existant...</option>
                   {clients.map(client => (
                     <option key={client._id} value={client._id}>
                       {client.firstName && client.lastName 
                         ? `${client.firstName} ${client.lastName}`
-                        : client.lastName || "Unnamed beneficiary"
+                        : client.lastName || 'Client sans nom'
                       }
                     </option>
                   ))}
@@ -414,14 +409,14 @@ function LoadBalance() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="recipientName">Recipient name</label>
+                <label htmlFor="recipientName">Nom du destinataire</label>
                 <input
                   type="text"
                   id="recipientName"
                   name="recipientName"
                   value={formData.recipientName}
                   onChange={handleChange}
-                  placeholder="Enter the last name"
+                  placeholder="Entrez le nom"
                   required={!formData.clientId}
                   disabled={!!formData.clientId}
                 />
@@ -442,13 +437,13 @@ function LoadBalance() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="reason">Reference</label>
+                <label htmlFor="reason">Motif</label>
                 <textarea
                   id="reason"
                   name="reason"
                   value={formData.reason}
                   onChange={handleChange}
-                  placeholder="Reference..."
+                  placeholder="Motif..."
                   required
                 />
               </div>
@@ -463,7 +458,7 @@ function LoadBalance() {
             className="btn btn-secondary"
           >
             <FiX size={18} />
-            <span>Cancel</span>
+            <span>Annuler</span>
           </button>
           <button 
             type="submit" 
@@ -472,7 +467,7 @@ function LoadBalance() {
           >
             <FiSave size={18} />
             <span>
-              {loading ? "Processing..." : (operationType === 'deposit' ? "Top up balance" : "Transfer")}
+              {loading ? 'Traitement...' : (operationType === 'deposit' ? 'Charger le solde' : 'Transférer')}
             </span>
           </button>
         </div>
@@ -483,18 +478,18 @@ function LoadBalance() {
         <div className="modal-overlay">
           <div className="modal-content security-modal">
             <div className="modal-header">
-              <h3>Security verification</h3>
-              <p>Enter the confirmation code received by SMS to approve the transaction of <strong>{formData.currency} {formatAmount(Number(formData.amount))}</strong>.</p>
+              <h3>Vérification Sécurité</h3>
+              <p>Veuillez entrer le code de confirmation reçu par SMS pour valider la transaction de <strong>{formData.currency} {formatAmount(Number(formData.amount))}</strong>.</p>
             </div>
             
             <form onSubmit={handleVerifyCode}>
               <div className="form-group">
-                <label>Security code</label>
+                <label>Code de sécurité</label>
                 <input
                   type="text"
                   value={securityCode}
                   onChange={(e) => setSecurityCode(e.target.value)}
-                  placeholder="Enter the security code"
+                  placeholder="Entrez le code de sécurité"
                   autoFocus
                   className="security-input"
                 />
@@ -508,13 +503,13 @@ function LoadBalance() {
                   className="btn btn-secondary"
                   onClick={() => setShowSecurityModal(false)}
                 >
-                  Cancel
+                  Annuler
                 </button>
                 <button 
                   type="submit" 
                   className="btn btn-primary"
                 >
-                  Confirm payment
+                  Confirmer le paiement
                 </button>
               </div>
             </form>

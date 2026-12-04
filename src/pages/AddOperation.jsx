@@ -6,7 +6,6 @@ import { FiArrowLeft, FiUser, FiUserPlus, FiRepeat, FiDollarSign, FiFileText, Fi
 import api from '../services/api'
 import { calculateBalances } from '../services/balances'
 import './AddOperation.css'
-import { getPreferredCurrency, setPreferredCurrency } from '../services/currency'
 
 function AddOperation() {
   const navigate = useNavigate()
@@ -14,7 +13,7 @@ function AddOperation() {
   const [searchParams] = useSearchParams()
   const clientIdParam = searchParams.get('clientId')
   const draft = location.state?.transferDraft || {}
-  const source = ['chf', 'eur', 'usd'].includes(draft.adminAccountType) ? draft.adminAccountType : getPreferredCurrency().toLowerCase()
+  const source = ['chf', 'eur', 'usd'].includes(draft.adminAccountType) ? draft.adminAccountType : 'chf'
 
   const [clients, setClients] = useState([])
   const [clientsLoading, setClientsLoading] = useState(true)
@@ -40,9 +39,9 @@ function AddOperation() {
 
   // Comptes disponibles pour l'admin
   const adminAccounts = [
-    { id: 'chf', name: "CHF account", rib: 'CH93 0076 2011 6238 5295 7', icon: FiLayers },
-    { id: 'eur', name: "EUR account", rib: 'CH55 0023 5235 8890 1234 5', icon: FiSave },
-    { id: 'usd', name: "USD account", rib: 'CH81 0024 1016 3852 9450 1', icon: FiDollarSign }
+    { id: 'chf', name: 'Compte CHF', rib: 'CH93 0076 2011 6238 5295 7', icon: FiLayers },
+    { id: 'eur', name: 'Compte EUR', rib: 'CH55 0023 5235 8890 1234 5', icon: FiSave },
+    { id: 'usd', name: 'Compte USD', rib: 'CH81 0024 1016 3852 9450 1', icon: FiDollarSign }
   ]
 
   useEffect(() => {
@@ -56,12 +55,12 @@ function AddOperation() {
     setClientsError('')
     try {
       const response = await api.get('/clients')
-      if (!response.data.success || !Array.isArray(response.data.data)) throw new Error("Unable to load")
+      if (!response.data.success || !Array.isArray(response.data.data)) throw new Error('Chargement impossible')
       const clientsData = response.data.data
       setClients(clientsData)
       setFormData(previous => ({ ...previous, clientId: clientsData.some(client => client._id === previous.clientId && (!client.status || client.status === 'active')) ? previous.clientId : '' }))
     } catch (error) {
-      setClientsError("Unable to load beneficiaries. Try again.")
+      setClientsError('Impossible de charger les bénéficiaires. Réessayez.')
     } finally { setClientsLoading(false) }
   }
 
@@ -73,7 +72,7 @@ function AddOperation() {
         api.get('/auth/me'),
         api.get('/operations')
       ])
-      if (!userResponse.data.success || !operationsResponse.data.success) throw new Error("Unable to load")
+      if (!userResponse.data.success || !operationsResponse.data.success) throw new Error('Chargement impossible')
       
       if (userResponse.data.success) {
         setAdminAccount(userResponse.data.user)
@@ -88,14 +87,13 @@ function AddOperation() {
         setAdminBalance(calculateBalances(operations))
       }
     } catch (error) {
-      setBalanceError("Unable to load the available balance. Try again.")
+      setBalanceError('Impossible de charger le solde disponible. Réessayez.')
     } finally { setBalanceLoading(false) }
   }
 
   const handleChange = (e) => {
     const { name, value } = e.target
     if (name === 'adminAccountType') {
-      setPreferredCurrency(value)
       setFormData(prev => ({
         ...prev,
         adminAccountType: value,
@@ -115,33 +113,33 @@ function AddOperation() {
 
     // Validation
     if (clientsLoading || clientsError || !clients.some(client => client._id === formData.clientId && (!client.status || client.status === 'active'))) {
-      setError("Select a beneficiary")
+      setError('Veuillez sélectionner un bénéficiaire')
       return
     }
 
     if (!formData.adminAccountType) {
-      setError("Select a source account")
+      setError('Veuillez sélectionner le compte source')
       return
     }
 
     const amount = parseFloat(formData.amount)
     if (!Number.isFinite(amount) || amount <= 0 || Math.abs(amount * 100 - Math.round(amount * 100)) > .000001) {
-      setError("Enter a valid amount")
+      setError('Veuillez saisir un montant valide')
       return
     }
 
     if (balanceLoading || balanceError) {
-      setError("Load the available balance before continuing.")
+      setError('Chargez le solde disponible avant de continuer.')
       return
     }
     if (Math.round(amount * 100) > Math.round(adminBalance[formData.adminAccountType] * 100)) {
-      setError(`Insufficient funds in the ${formData.currency} account. Add funds in Settings.`)
+      setError(`Solde insuffisant sur le compte ${formData.currency}. Ajoutez des fonds dans les paramètres.`)
       return
     }
 
     // Validation pour virement instantané
     if (formData.transferType === 'instant' && amount > MAX_INSTANT_AMOUNT) {
-      setError(`The maximum amount for an instant transfer is ${formatAmount(MAX_INSTANT_AMOUNT, 0)} ${formData.currency}. Choose a transfer within 2 working days for this amount.`)
+      setError(`Le montant maximum pour un virement instantané est de ${formatAmount(MAX_INSTANT_AMOUNT, 0)} ${formData.currency}. Veuillez choisir un virement en 2 jours ouvrables pour ce montant.`)
       return
     }
 
@@ -174,10 +172,10 @@ function AddOperation() {
       const response = await api.post('/operations/transfer', payload)
       if (response.data.success) {
         navigate('/operations')
-      } else throw new Error(response.data.message || "The transfer failed.")
+      } else throw new Error(response.data.message || 'Le virement a échoué.')
     } catch (error) {
-      console.error("Full error:", error.response?.data || error)
-      const errorMessage = error.response?.data?.message || error.message || "Unable to create the transaction"
+      console.error('Erreur complète:', error.response?.data || error)
+      const errorMessage = error.response?.data?.message || error.message || 'Erreur lors de la création de l\'opération'
       setError(errorMessage)
       setShowConfirmation(false)
       loadAdminAccount()
@@ -200,12 +198,12 @@ function AddOperation() {
         <button 
           onClick={() => navigate('/operations')} 
           className="back-button"
-          aria-label="Back"
+          aria-label="Retour"
         >
           <FiArrowLeft size={20} />
         </button>
         <div className="header-content">
-          <h1>New transaction</h1>
+          <h1>Nouvelle opération</h1>
         </div>
       </div>
 
@@ -214,8 +212,8 @@ function AddOperation() {
           <span>{error}</span>
         </div>
       )}
-      {balanceError && <div className="error-message" role="alert"><span>{balanceError}</span><button type="button" className="btn btn-primary" onClick={loadAdminAccount}>Try again</button></div>}
-      {location.state?.beneficiaryCreated && <p className="beneficiary-notice" role="status">Beneficiary added and selected. You can continue your transfer.</p>}
+      {balanceError && <div className="error-message" role="alert"><span>{balanceError}</span><button type="button" className="btn btn-primary" onClick={loadAdminAccount}>Réessayer</button></div>}
+      {location.state?.beneficiaryCreated && <p className="beneficiary-notice" role="status">Bénéficiaire ajouté et sélectionné. Vous pouvez poursuivre votre virement.</p>}
 
       <form onSubmit={handleSubmit} className="add-operation-form">
         {/* Informations de l'opération */}
@@ -224,13 +222,13 @@ function AddOperation() {
             <div className="section-icon">
               <FiRepeat size={24} />
             </div>
-            <h2>Transaction information</h2>
+            <h2>Informations de l'opération</h2>
           </div>
           
           <div className="form-group">
             <label htmlFor="clientId">
               <FiUser size={16} /> 
-              Beneficiary <span className="required">*</span>
+              Bénéficiaire <span className="required">*</span>
             </label>
             <select
               id="clientId"
@@ -241,22 +239,22 @@ function AddOperation() {
               aria-describedby="beneficiary-help"
               required
             >
-              <option value="" disabled>{clientsLoading ? "Loading beneficiaries…" : clientsError ? "List unavailable" : !clients.length ? "No saved beneficiaries" : "Select a beneficiary"}</option>
+              <option value="" disabled>{clientsLoading ? 'Chargement des bénéficiaires…' : clientsError ? 'Liste indisponible' : !clients.length ? 'Aucun bénéficiaire enregistré' : 'Sélectionner un bénéficiaire'}</option>
               {clients.map((client) => {
                 const displayName = client.firstName && client.lastName 
                   ? `${client.firstName} ${client.lastName}`
-                  : client.firstName || client.lastName || client.accountNumber || "Unnamed beneficiary"
+                  : client.firstName || client.lastName || client.accountNumber || 'Client sans nom'
                 return (
                   <option key={client._id} value={client._id} disabled={!!client.status && client.status !== 'active'}>
-                    {displayName}{client.status && client.status !== 'active' ? "(unavailable)" : ''}
+                    {displayName}{client.status && client.status !== 'active' ? ' (indisponible)' : ''}
                   </option>
                 )
               })}
             </select>
             <div id="beneficiary-help" className="beneficiary-help">
-              {clientsError ? <div role="alert"><p>{clientsError}</p><button type="button" className="funds-shortcut" onClick={loadClients}>Try again</button></div> : !clientsLoading && !clients.length ? <p>Add your first beneficiary to make a transfer.</p> : null}
+              {clientsError ? <div role="alert"><p>{clientsError}</p><button type="button" className="funds-shortcut" onClick={loadClients}>Réessayer</button></div> : !clientsLoading && !clients.length ? <p>Ajoutez votre premier bénéficiaire pour effectuer un virement.</p> : null}
               <button type="button" className="funds-shortcut beneficiary-add" onClick={() => navigate('/clients/new', { state: { returnTo: location.pathname, transferDraft: formData } })}>
-                <FiUserPlus size={20} aria-hidden="true" /> Add a beneficiary
+                <FiUserPlus size={20} aria-hidden="true" /> Ajouter un bénéficiaire
               </button>
             </div>
           </div>
@@ -264,7 +262,7 @@ function AddOperation() {
           <div className="form-group">
             <label htmlFor="adminAccountType">
               <FiLayers size={16} /> 
-              Source account <span className="required">*</span>
+              Compte source <span className="required">*</span>
             </label>
             <select
               id="adminAccountType"
@@ -284,33 +282,33 @@ function AddOperation() {
             {adminAccount && (
               <div className="account-info-box">
                 <div className="account-balance">
-                  <span>Available balance:</span>
+                  <span>Solde disponible:</span>
                    <strong>{
                     formatAmount(adminBalance[formData.adminAccountType] || 0)
                   } {formData.adminAccountType.toUpperCase()}</strong>
                 </div>
               </div>
             )}
-            <button type="button" className="funds-shortcut" onClick={() => navigate('/settings')}>Add funds</button>
+            <button type="button" className="funds-shortcut" onClick={() => navigate('/settings')}>Ajouter des fonds</button>
           </div>
 
           <div className="form-group">
             <label htmlFor="amount">
               <FiDollarSign size={20} aria-hidden="true" />
-              Amount ({formData.currency}) <span className="required">*</span>
+              Montant ({formData.currency}) <span className="required">*</span>
             </label>
             <AmountInput
               id="amount"
               name="amount"
               value={formData.amount}
               onValueChange={amount => { setFormData(previous => ({ ...previous, amount })); setError('') }}
-              placeholder="0.00"
+              placeholder="0,00"
               required
             />
             {formData.amount && parseFloat(formData.amount) > MAX_INSTANT_AMOUNT && formData.transferType === 'instant' && (
               <div className="warning-message">
                 <FiAlertCircle size={16} /> 
-                <span>The maximum amount for an instant transfer is {formatAmount(MAX_INSTANT_AMOUNT, 0)} {formData.currency}. Choose a transfer within 2 working days for this amount.</span>
+                <span>Le montant maximum pour un virement instantané est de {formatAmount(MAX_INSTANT_AMOUNT, 0)} {formData.currency}. Veuillez choisir "Virement en 2 jours ouvrables" pour ce montant.</span>
               </div>
             )}
           </div>
@@ -318,7 +316,7 @@ function AddOperation() {
           <div className="form-group">
             <label htmlFor="transferType">
               <FiClock size={16} /> 
-              Transfer type <span className="required">*</span>
+              Type de virement <span className="required">*</span>
             </label>
             <div className="transfer-type-options">
               <label className={`transfer-option ${formData.transferType === 'instant' ? 'selected' : ''}`}>
@@ -332,10 +330,10 @@ function AddOperation() {
                 <div className="transfer-option-content">
                   <div className="transfer-option-header">
                     <FiZap size={20} /> 
-                    <span className="transfer-option-title">Instant transfer</span>
+                    <span className="transfer-option-title">Virement instantané</span>
                   </div>
                   <div className="transfer-option-details">
-                    <span className="transfer-speed">Processed immediately</span>
+                    <span className="transfer-speed">Traitement immédiat</span>
                     <span className="transfer-limit">Maximum {formatAmount(MAX_INSTANT_AMOUNT, 0)} {formData.currency}</span>
                   </div>
                 </div>
@@ -352,11 +350,11 @@ function AddOperation() {
                 <div className="transfer-option-content">
                   <div className="transfer-option-header">
                     <FiClock size={20} /> 
-                    <span className="transfer-option-title">Transfer within 2 working days</span>
+                    <span className="transfer-option-title">Virement en 2 jours ouvrables</span>
                   </div>
                   <div className="transfer-option-details">
-                    <span className="transfer-speed">Processed within 2 working days</span>
-                    <span className="transfer-limit">No amount limit</span>
+                    <span className="transfer-speed">Traitement sous 2 jours ouvrables</span>
+                    <span className="transfer-limit">Montant illimité</span>
                   </div>
                 </div>
               </label>
@@ -366,7 +364,7 @@ function AddOperation() {
           <div className="form-group">
             <label htmlFor="description">
               <FiFileText size={16} /> 
-              Reference
+              Motifs
             </label>
             <textarea
               id="description"
@@ -374,7 +372,7 @@ function AddOperation() {
               value={formData.description}
               onChange={handleChange}
               rows="3"
-              placeholder="Transaction reference (optional)"
+              placeholder="Motifs de l'opération (optionnel)"
             />
           </div>
         </div>
@@ -388,7 +386,7 @@ function AddOperation() {
             disabled={loading || showConfirmation}
           >
             <FiX size={18} /> 
-            <span>Cancel</span>
+            <span>Annuler</span>
           </button>
           <button 
             type="submit" 
@@ -396,7 +394,7 @@ function AddOperation() {
             disabled={loading || showConfirmation || balanceLoading || !!balanceError || clientsLoading || !!clientsError || !formData.clientId}
           >
             <FiSave size={18} /> 
-            <span>Continue</span>
+            <span>Continuer</span>
           </button>
         </div>
       </form>
@@ -407,13 +405,13 @@ function AddOperation() {
           <div className="confirmation-modal" onClick={(e) => e.stopPropagation()}>
             <div className="confirmation-header">
               <FiAlertCircle size={24} className="confirmation-icon" /> 
-              <h3>Transfer confirmation</h3>
+              <h3>Confirmation du virement</h3>
             </div>
             
             <div className="confirmation-content">
               <div className="confirmation-info">
                 <p className="confirmation-text">
-                  You are about to transfer:
+                  Vous êtes sur le point d'effectuer un virement de :
                 </p>
                  <div className="confirmation-amount">
                   <span className="amount-value">
@@ -423,17 +421,17 @@ function AddOperation() {
                 
                 <div className="confirmation-details">
                   <div className="confirmation-detail-item">
-                    <span className="detail-label">Selected transfer type:</span>
+                    <span className="detail-label">Type de virement choisi :</span>
                     <span className="detail-value">
                       {formData.transferType === 'instant' ? (
                         <>
                           <FiZap size={16} /> 
-                          <strong>Instant transfer</strong>
+                          <strong>Virement instantané</strong>
                         </>
                       ) : (
                         <>
                           <FiClock size={16} /> 
-                          <strong>Transfer within 2 working days</strong>
+                          <strong>Virement en 2 jours ouvrables</strong>
                         </>
                       )}
                     </span>
@@ -443,18 +441,18 @@ function AddOperation() {
                     <div className="confirmation-note">
                       <FiZap size={16} /> 
                       <div>
-                        <strong>Processed immediately</strong>
+                        <strong>Traitement immédiat</strong>
                         <br />
-                        <span>The maximum amount for an instant transfer is <strong>{formatAmount(MAX_INSTANT_AMOUNT, 0)} {formData.currency}</strong>.</span>
+                        <span>Le montant maximum pour un virement instantané est de <strong>{formatAmount(MAX_INSTANT_AMOUNT, 0)} {formData.currency}</strong>.</span>
                       </div>
                     </div>
                   ) : (
                     <div className="confirmation-note">
                       <FiClock size={16} /> 
                       <div>
-                        <strong>Processed within 2 working days</strong>
+                        <strong>Traitement sous 2 jours ouvrables</strong>
                         <br />
-                        <span>There is no amount limit for this transfer type.</span>
+                        <span>Montant illimité pour ce type de virement.</span>
                       </div>
                     </div>
                   )}
@@ -470,7 +468,7 @@ function AddOperation() {
                 disabled={loading}
               >
                 <FiX size={18} /> 
-                <span>Cancel</span>
+                <span>Annuler</span>
               </button>
               <button
                 type="button"
@@ -479,7 +477,7 @@ function AddOperation() {
                 disabled={loading}
               >
                 <FiSave size={18} /> 
-                <span>{loading ? "Processing..." : "Confirm transfer"}</span>
+                <span>{loading ? 'Traitement en cours...' : 'Confirmer le virement'}</span>
               </button>
             </div>
           </div>

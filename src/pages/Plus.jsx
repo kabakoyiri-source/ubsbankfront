@@ -17,45 +17,45 @@ function Plus() {
   const menuItems = [
     {
       icon: FiUser,
-      label: "Profile",
-      description: "Manage your personal information",
+      label: 'Profil',
+      description: 'Gérer vos informations personnelles',
       action: () => navigate('/profile')
     },
     {
       icon: FiSettings,
-      label: "Settings",
-      description: "Configure the app",
+      label: 'Paramètres',
+      description: 'Configurer l\'application',
       action: () => navigate('/settings')
     },
     {
       icon: FiBell,
       label: 'Notifications',
-      description: "Manage alerts and notifications",
+      description: 'Gérer les alertes et notifications',
     },
     {
       icon: FiLock,
-      label: "Security",
-      description: "Password and authentication",
+      label: 'Sécurité',
+      description: 'Mot de passe et authentification',
     },
     {
       icon: FiShield,
-      label: "Privacy",
-      description: "Manage personal data",
+      label: 'Confidentialité',
+      description: 'Gestion des données personnelles',
     },
     {
       icon: FiFileText,
       label: 'Documents',
-      description: "Your documents and contracts",
+      description: 'Vos documents et contrats',
     },
     {
       icon: FiHelpCircle,
-      label: "Help",
-      description: "Help and support centre",
+      label: 'Aide',
+      description: 'Centre d\'aide et support',
     },
     {
       icon: FiInfo,
-      label: "About",
-      description: "About the app",
+      label: 'À propos',
+      description: 'Informations sur l\'application',
       action: () => navigate('/about')
     }
   ];
@@ -67,11 +67,11 @@ function Plus() {
           <button 
             onClick={() => navigate('/')} 
             className="back-button"
-            aria-label="Back"
+            aria-label="Retour"
           >
             <FiArrowLeft size={20} />
           </button>
-          <h1>More</h1>
+          <h1>Plus</h1>
         </div>
       </div>
 
@@ -82,7 +82,7 @@ function Plus() {
               <FiUser size={32} />
             </div>
             <div className="user-info">
-              <h3>{user ? `${user.firstName || ''} ${user.lastName || ''}` : "User"}</h3>
+              <h3>{user ? `${user.firstName || ''} ${user.lastName || ''}` : 'Utilisateur'}</h3>
             </div>
           </div>
         </div>
@@ -103,7 +103,7 @@ function Plus() {
                   </div>
                   <div className="menu-item-content">
                     <span className="menu-item-label">{item.label}</span>
-                    <span className="menu-item-description">{item.action ? item.description : "Coming soon"}</span>
+                    <span className="menu-item-description">{item.action ? item.description : 'Bientôt disponible'}</span>
                   </div>
                   <div className="menu-item-arrow">
                     <FiChevronRight size={20} />
@@ -117,7 +117,7 @@ function Plus() {
         <div className="logout-section">
           <button className="logout-button" onClick={handleLogout}>
             <FiLogOut size={24} />
-            <span>Log out</span>
+            <span>Déconnexion</span>
           </button>
         </div>
       </div>

@@ -31,30 +31,30 @@ function Accounts() {
   const accounts = [
     {
       id: 'chf',
-      name: "CHF account",
+      name: 'Compte CHF',
       rib: 'CH93 0076 2011 6238 5295 7',
-      type: "Transaction account (CHF)",
+      type: 'Compte de transaction (CHF)',
       icon: FiLayers,
       color: '#3b82f6',
-      description: "Main account for Swiss franc transactions"
+      description: 'Compte principal pour les transactions en Francs Suisses'
     },
     {
       id: 'eur',
-      name: "EUR account",
+      name: 'Compte EUR',
       rib: 'CH55 0023 5235 8890 1234 5',
-      type: "Current account (EUR)",
+      type: 'Compte courant (EUR)',
       icon: FiSave,
       color: '#10b981',
-      description: "Account for euro transactions"
+      description: 'Compte pour les transactions en Euros'
     },
     {
       id: 'usd',
-      name: "USD account",
+      name: 'Compte USD',
       rib: 'CH81 0024 1016 3852 9450 1',
-      type: "Reserve account (USD)",
+      type: 'Compte de réserve (USD)',
       icon: 'USD',
       color: '#f59e0b',
-      description: "Account for US dollar transactions"
+      description: 'Compte pour les transactions en Dollars US'
     }
   ]
 
@@ -72,8 +72,8 @@ function Accounts() {
         setAdminBalance(calculateBalances(operations))
       }
     } catch (error) {
-      console.error("Unable to load the balance:", error)
-      setError("Unable to load accounts. Check your connection and try again.")
+      console.error('Erreur lors du chargement du solde:', error)
+      setError('Impossible de charger les comptes. Vérifiez votre connexion puis réessayez.')
     } finally {
       setLoading(false)
     }
@@ -92,13 +92,13 @@ function Accounts() {
       <div className="accounts-container">
         <div className="loading-container">
           <FiLoader className="spinner-icon" size={48} />
-          <p>Loading...</p>
+          <p>Chargement...</p>
         </div>
       </div>
     )
   }
 
-  if (error) return <div className="error-message" role="alert"><span>{error}</span><button className="btn btn-primary" onClick={loadBalance}>Try again</button></div>
+  if (error) return <div className="error-message" role="alert"><span>{error}</span><button className="btn btn-primary" onClick={loadBalance}>Réessayer</button></div>
 
   return (
     <div className="accounts-container">
@@ -107,11 +107,11 @@ function Accounts() {
           <button 
             onClick={() => navigate('/')} 
             className="back-button"
-            aria-label="Back"
+            aria-label="Retour"
           >
             <FiArrowLeft size={20} />
           </button>
-          <h1>My accounts</h1>
+          <h1>Mes Comptes</h1>
         </div>
       </div>
 
@@ -136,7 +136,7 @@ function Accounts() {
                 <button 
                   className="eye-btn"
                   onClick={() => toggleBalance(account.id)}
-                  aria-label={showBalance ? "Hide balance" : "Show balance"}
+                  aria-label={showBalance ? "Masquer le solde" : "Afficher le solde"}
                 >
                   {showBalance ? <FiEyeOff size={18} /> : <FiEye size={18} />}
                 </button>
@@ -148,12 +148,12 @@ function Accounts() {
                 <p className="account-description">{account.description}</p>
 
                 <div className="account-iban-box">
-                  <label>IBAN</label>
+                  <label>RIB</label>
                   <div className="account-iban">{account.rib}</div>
                 </div>
 
                 <div className="account-balance-box">
-                  <label>Available balance</label>
+                  <label>Solde disponible</label>
                   <div className="account-balance" style={{ color: account.color }}>
                     {showBalance ? (
                       <>{account.id.toUpperCase()} {formatAmount(adminBalance[account.id] || 0)}</>

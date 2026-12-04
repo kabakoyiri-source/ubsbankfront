@@ -3,7 +3,6 @@ import { formatAmount } from '../services/money'
 import { useNavigate } from 'react-router-dom'
 import { FiArrowLeft, FiUser, FiCalendar, FiDollarSign, FiCreditCard, FiFileText } from 'react-icons/fi'
 import './OperationDetails.css'
-import { transactionInEnglish } from '../services/messages'
 
 function OperationDetails() {
   const navigate = useNavigate()
@@ -15,11 +14,11 @@ function OperationDetails() {
     if (storedOperation) {
       try {
         const parsedOperation = JSON.parse(storedOperation)
-        console.log("Transaction data received:", parsedOperation)
+        console.log('Données de l\'opération reçues:', parsedOperation)
         console.log('Reason:', parsedOperation.reason)
-        setOperation(transactionInEnglish(parsedOperation))
+        setOperation(parsedOperation)
       } catch (error) {
-        console.error("Unable to read the transaction data:", error)
+        console.error('Erreur lors de la lecture des données de l\'opération:', error)
         navigate('/')
       }
     } else {
@@ -31,7 +30,7 @@ function OperationDetails() {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString("en-GB", {
+    return date.toLocaleDateString('fr-FR', {
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -54,16 +53,16 @@ function OperationDetails() {
   }
 
   const translateStatus = (status) => {
-    if (!status) return "Completed"
+    if (!status) return 'Terminé'
     switch (status.toLowerCase()) {
       case 'pending':
-        return "Processing"
+        return 'En cours de traitement'
       case 'completed':
-        return "Completed"
+        return 'Terminé'
       case 'failed':
-        return "Failed"
+        return 'Échoué'
       case 'cancelled':
-        return "Cancelled"
+        return 'Annulé'
       default:
         return status
     }
@@ -74,7 +73,7 @@ function OperationDetails() {
       <div className="operation-details-container">
         <div className="loading-container">
           <div className="spinner"></div>
-          <p>Loading...</p>
+          <p>Chargement...</p>
         </div>
       </div>
     )
@@ -84,9 +83,9 @@ function OperationDetails() {
     return (
       <div className="operation-details-container">
         <div className="error-container">
-          <p>Transaction not found</p>
+          <p>Opération non trouvée</p>
           <button onClick={() => navigate('/')} className="back-btn">
-            Back to Home
+            Retour à l'accueil
           </button>
         </div>
       </div>
@@ -105,7 +104,7 @@ function OperationDetails() {
           <FiArrowLeft size={24} />
           <span>←</span>
         </button>
-        <h1 className="details-title">Transaction details</h1>
+        <h1 className="details-title">Détails de l'opération</h1>
       </div>
 
       {/* Main Content */}
@@ -118,7 +117,7 @@ function OperationDetails() {
               {operation.currency || 'CHF'} {isIncoming && operation.amount > 0 ? '+' : ''}{formatAmount(operation.amount)}
             </div>
             <div className="amount-type">
-              {isIncoming ? "Credit" : "Debit"}
+              {isIncoming ? 'Crédit' : 'Débit'}
             </div>
           </div>
         </div>
@@ -128,11 +127,11 @@ function OperationDetails() {
           <div className="info-section">
             <h2 className="section-title">
               <FiUser size={20} />
-              Beneficiary
+              Bénéficiaire
             </h2>
             <div className="info-grid">
               <div className="info-item">
-                <span className="info-label">Name</span>
+                <span className="info-label">Nom</span>
                 <span className="info-value">
                   {client.firstName && client.firstName.trim() 
                     ? `${client.firstName} ${client.lastName}` 
@@ -141,11 +140,11 @@ function OperationDetails() {
               </div>
               <div className="info-item">
                 <span className="info-label">IBAN</span>
-                <span className="info-value">{client.accountNumber || "Not available"}</span>
+                <span className="info-value">{client.accountNumber || 'Non disponible'}</span>
               </div>
               <div className="info-item">
-                <span className="info-label">Bank</span>
-                <span className="info-value">{client.bankName || "Not specified"}</span>
+                <span className="info-label">Banque</span>
+                <span className="info-value">{client.bankName || 'Non spécifiée'}</span>
               </div>
             </div>
           </div>
@@ -155,7 +154,7 @@ function OperationDetails() {
         <div className="info-section">
           <h2 className="section-title">
             <FiFileText size={20} />
-            Transaction information
+            Informations sur l'opération
           </h2>
           <div className="info-grid">
             <div className="info-item">
@@ -164,22 +163,22 @@ function OperationDetails() {
             </div>
             <div className="info-item">
               <span className="info-label">Type</span>
-              <span className="info-value">{operation.type === 'deposit' ? "Deposit" : "Transfer"}</span>
+              <span className="info-value">{operation.type === 'deposit' ? 'Dépôt' : 'Virement'}</span>
             </div>
             <div className="info-item">
-              <span className="info-label">Status</span>
+              <span className="info-label">Statut</span>
               <span className="info-value status">{translateStatus(operation.status)}</span>
             </div>
             {(operation.reason || operation.description) && (
               <div className="info-item full-width">
-                <span className="info-label">Reference</span>
+                <span className="info-label">Motif</span>
                 <span className="info-value">{operation.reason || operation.description}</span>
               </div>
             )}
             {operation.adminAccountName && (
               <div className="info-item">
                 <span className="info-label">Source</span>
-                <span className="info-value">From: {operation.adminAccountName}</span>
+                <span className="info-value">De: {operation.adminAccountName}</span>
               </div>
             )}
           </div>
@@ -188,7 +187,7 @@ function OperationDetails() {
         {/* Action Buttons */}
         <div className="action-buttons">
           <button onClick={() => navigate('/')} className="primary-btn">
-            Back to Home
+            Retour à l'accueil
           </button>
         </div>
       </div>

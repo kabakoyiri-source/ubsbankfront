@@ -5,8 +5,7 @@ import {
   FiArrowLeft, 
   FiArrowRight, 
   FiUser, 
-  FiHome,
-  FiHash,
+  FiMail, 
   FiPhone, 
   FiMapPin, 
   FiCreditCard, 
@@ -40,7 +39,7 @@ function ClientDetail() {
         setClient(response.data.data)
       }
     } catch (error) {
-      setError("Unable to load the beneficiary")
+      setError('Erreur lors du chargement du client')
     } finally {
       setLoading(false)
     }
@@ -53,7 +52,7 @@ function ClientDetail() {
         setOperations(response.data.data || [])
       }
     } catch (error) {
-      console.error("Unable to load transactions:", error)
+      console.error('Erreur lors du chargement des opérations:', error)
     }
   }
 
@@ -62,7 +61,7 @@ function ClientDetail() {
       <div className="client-detail-container">
         <div className="loading-container">
           <FiLoader className="spinner-icon" size={48} />
-          <p>Loading...</p>
+          <p>Chargement...</p>
         </div>
       </div>
     )
@@ -72,11 +71,11 @@ function ClientDetail() {
     return (
       <div className="client-detail-container">
         <div className="error-message">
-          <span>{error || "Beneficiary not found"}</span>
+          <span>{error || 'Bénéficiaire non trouvé'}</span>
         </div>
         <Link to="/clients" className="btn btn-primary">
           <FiArrowLeft size={18} />
-          <span>Back to list</span>
+          <span>Retour à la liste</span>
         </Link>
       </div>
     )
@@ -88,7 +87,7 @@ function ClientDetail() {
         <button 
           onClick={() => navigate('/clients')} 
           className="back-button"
-          aria-label="Back"
+          aria-label="Retour"
         >
           <FiArrowLeft size={20} />
         </button>
@@ -98,11 +97,11 @@ function ClientDetail() {
         <div className="header-actions">
           <Link to={`/operations/new?clientId=${id}`} className="btn btn-primary">
             <FiArrowRight size={18} />
-            <span>New transaction</span>
+            <span>Nouvelle opération</span>
           </Link>
           <button type="button" className="btn beneficiary-delete-btn" onClick={() => setDeleting(true)}>
             <FiTrash2 size={18} aria-hidden="true" />
-            <span>Delete beneficiary</span>
+            <span>Supprimer le bénéficiaire</span>
           </button>
         </div>
       </div>
@@ -119,29 +118,36 @@ function ClientDetail() {
           <div className="section-icon">
             <FiUser size={24} />
           </div>
-          <h2>Personal information</h2>
+          <h2>Informations personnelles</h2>
         </div>
         
         <div className="info-grid">
           <div className="info-item">
             <label>
               <FiUser size={16} />
-              First name
+              Prénom
             </label>
             <span>{client.firstName || '-'}</span>
           </div>
           <div className="info-item">
             <label>
               <FiUser size={16} />
-              Last name
+              Nom
             </label>
             <span>{client.lastName}</span>
+          </div>
+          <div className="info-item">
+            <label>
+              <FiMail size={16} />
+              Email
+            </label>
+            <span>{client.email}</span>
           </div>
           {client.phone && (
             <div className="info-item">
               <label>
                 <FiPhone size={16} />
-                Phone
+                Téléphone
               </label>
               <span>{client.phone}</span>
             </div>
@@ -156,31 +162,31 @@ function ClientDetail() {
             <div className="section-icon">
               <FiMapPin size={24} />
             </div>
-            <h2>Address</h2>
+            <h2>Adresse</h2>
           </div>
           
           <div className="info-grid">
             {client.address.street && (
               <div className="info-item">
-                <label>Street</label>
+                <label>Rue</label>
                 <span>{client.address.street}</span>
               </div>
             )}
             {client.address.city && (
               <div className="info-item">
-                <label>City</label>
+                <label>Ville</label>
                 <span>{client.address.city}</span>
               </div>
             )}
             {client.address.postalCode && (
               <div className="info-item">
-                <label>Postcode</label>
+                <label>Code postal</label>
                 <span>{client.address.postalCode}</span>
               </div>
             )}
             {client.address.country && (
               <div className="info-item">
-                <label>Country</label>
+                <label>Pays</label>
                 <span>{client.address.country}</span>
               </div>
             )}
@@ -194,49 +200,28 @@ function ClientDetail() {
           <div className="section-icon">
             <FiCreditCard size={24} />
           </div>
-          <h2>Bank details</h2>
+          <h2>Informations bancaires</h2>
         </div>
         
         <div className="info-grid">
           <div className="info-item">
             <label>
-              <FiHome size={16} />
-              Bank name
-            </label>
-            <span>{client.bankName || 'Not provided'}</span>
-          </div>
-          <div className="info-item">
-            <label>
               <FiCreditCard size={16} />
-              IBAN
+              Numéro de compte
             </label>
-            <span className="account-number">{client.accountNumber || 'Not provided'}</span>
-          </div>
-          <div className="info-item">
-            <label>
-              <FiHash size={16} />
-              BIC / SWIFT
-            </label>
-            <span>{client.swiftCode || 'Not provided'}</span>
-          </div>
-          <div className="info-item">
-            <label>
-              <FiMapPin size={16} />
-              Bank address
-            </label>
-            <span className="bank-address">{client.bankAddress || 'Not provided'}</span>
+            <span className="account-number">{client.accountNumber}</span>
           </div>
           <div className="info-item">
             <label>
               <FiDollarSign size={16} />
-              Balance
+              Solde
             </label>
             <span className="balance-amount">
               {formatAmount(client.balance)} {client.currency || 'CHF'}
             </span>
           </div>
           <div className="info-item">
-            <label>Status</label>
+            <label>Statut</label>
             <span className={`status-badge status-${client.status}`}>
               {client.status}
             </span>
@@ -250,7 +235,7 @@ function ClientDetail() {
           <div className="section-icon">
             <FiRepeat size={24} />
           </div>
-          <h2>Transactions ({operations.length})</h2>
+          <h2>Opérations ({operations.length})</h2>
         </div>
         
         {operations.length === 0 ? (
@@ -258,7 +243,7 @@ function ClientDetail() {
             <div className="empty-icon">
               <FiRepeat size={48} />
             </div>
-            <p>No transactions for this beneficiary</p>
+            <p>Aucune opération pour ce bénéficiaire</p>
           </div>
         ) : (
           <div className="operations-list">
@@ -274,9 +259,9 @@ function ClientDetail() {
                 <div className="operation-content">
                   <div className="operation-header">
                     <span className={`badge badge-${op.type}`}>
-                      {op.type === 'deposit' ? "Credit (deposit)" :
-                       op.type === 'withdrawal' ? "Debit (withdrawal)" :
-                       op.type === 'transfer' ? "Debit (transfer)" : "Debit (payment)"}
+                      {op.type === 'deposit' ? 'Crédit (Dépôt)' : 
+                       op.type === 'withdrawal' ? 'Débit (Retrait)' :
+                       op.type === 'transfer' ? 'Débit (Virement)' : 'Débit (Paiement)'}
                     </span>
                     <span className={`badge badge-${op.status}`}>
                       {op.status}
@@ -287,7 +272,7 @@ function ClientDetail() {
                       {op.amount > 0 ? '+' : ''}{formatAmount(op.amount)} {op.currency || 'CHF'}
                     </span>
                     <span className="operation-date">
-                      {new Date(op.createdAt).toLocaleDateString("en-GB", {
+                      {new Date(op.createdAt).toLocaleDateString('fr-FR', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric'

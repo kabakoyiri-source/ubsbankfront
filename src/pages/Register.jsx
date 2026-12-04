@@ -36,12 +36,12 @@ function Register() {
     setError('')
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match")
+      setError('Les mots de passe ne correspondent pas')
       return
     }
 
     if (formData.password.length < 6) {
-      setError("Your password must contain at least 6 characters")
+      setError('Le mot de passe doit contenir au moins 6 caractères')
       return
     }
 
@@ -68,8 +68,8 @@ function Register() {
           <div className="auth-logo">
             <img src="/images/logo-wordmark.png" alt="UBS Logo" className="logo-icon" />
           </div>
-          <h1>Create an account</h1>
-          <p>Join us today</p>
+          <h1>Créer un compte</h1>
+          <p>Rejoignez-nous dès aujourd'hui</p>
         </div>
 
         {error && (
@@ -83,7 +83,7 @@ function Register() {
           <div className="form-group">
             <label>
               <FiUser size={18} />
-              First name
+              Prénom
             </label>
             <input
               type="text"
@@ -99,7 +99,7 @@ function Register() {
           <div className="form-group">
             <label>
               <FiUser size={18} />
-              Last name
+              Nom
             </label>
             <input
               type="text"
@@ -131,7 +131,7 @@ function Register() {
           <div className="form-group">
             <label>
               <FiLock size={18} />
-              Password
+              Mot de passe
             </label>
             <input
               type="password"
@@ -144,14 +144,14 @@ function Register() {
               placeholder="••••••••"
             />
             <small style={{ color: 'var(--text-tertiary)', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-              At least 6 characters
+              Minimum 6 caractères
             </small>
           </div>
 
           <div className="form-group">
             <label>
               <FiLock size={18} />
-              Confirm password
+              Confirmer le mot de passe
             </label>
             <input
               type="password"
@@ -173,12 +173,12 @@ function Register() {
             {loading ? (
               <>
                 <span className="spinner"></span>
-                <span>Creating account...</span>
+                <span>Inscription...</span>
               </>
             ) : (
               <>
                 <FiUserPlus size={18} />
-                <span>Sign up</span>
+                <span>S'inscrire</span>
               </>
             )}
           </button>
@@ -186,10 +186,10 @@ function Register() {
 
         <div className="auth-footer">
           <p>
-            Already have an account?{' '}
+            Déjà un compte ?{' '}
             <Link to="/login" className="auth-link">
               <FiLogIn size={16} />
-              Log in
+              Se connecter
             </Link>
           </p>
         </div>
