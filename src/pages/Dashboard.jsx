@@ -281,7 +281,6 @@ function Dashboard() {
           </span>
           <div className="portfolio-gain">
             <span className="gain-percent">+{formatAmount(preview.percent)}%</span>
-            <span className="gain-amount">{formatAmount(preview.gain)}</span>
           </div>
         </div>
 
@@ -303,10 +302,11 @@ function Dashboard() {
               x="318"
               y="80"
               fontSize="12"
-              fill="#999"
+              fill="#4AA3FF"
+              fontWeight="600"
               textAnchor="end"
             >
-              0%
+              +{formatAmount(preview.percent)}%
             </text>
 
             {/* Courbe */}
