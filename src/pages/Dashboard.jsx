@@ -51,7 +51,7 @@ import './Dashboard.css'
 
 // Illustrative portfolio curves, independent of the actual account balance.
 const tradingPreview = {
-  chf: { percent: 2.04, gain: 1043, points: '0,90 40,95 80,65 120,70 160,45 200,60 240,55 280,45 320,35' },
+  chf: { percent: 0.84, gain: 1043, points: '0,90 40,95 80,65 120,70 160,45 200,60 240,55 280,45 320,35' },
   eur: { percent: 1.37, gain: 682, points: '0,92 40,80 80,88 120,62 160,70 200,50 240,58 280,42 320,38' },
   usd: { percent: .86, gain: 435, points: '0,88 40,96 80,84 120,90 160,66 200,74 240,57 280,62 320,48' },
 }
@@ -281,7 +281,7 @@ function Dashboard() {
           </span>
           <div className="portfolio-gain">
             <span className="gain-percent">+{formatAmount(preview.percent)}%</span>
-            <span className="gain-amount">{selectedCurrency.toUpperCase()} {formatAmount(preview.gain)}</span>
+            <span className="gain-amount">{formatAmount(preview.gain)}</span>
           </div>
         </div>
 
@@ -333,7 +333,6 @@ function Dashboard() {
             </defs>
           </svg>
         </div>
-        <p className="portfolio-demo-note">Courbe de démonstration</p>
 
         <div className="portfolio-footer">
           

@@ -80,7 +80,7 @@ html[data-platform="ios"][data-keyboard="open"] .layout { padding-bottom: 12px; 
 .screen-dashboard .trading-portfolio { margin: 16px 0; padding: 20px; }
 .screen-dashboard .favorites-section { margin: 0; padding: 20px; }
 .screen-dashboard .portfolio-title { font-size: 15px; }
-.screen-dashboard .portfolio-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-bottom: 8px; }
+.screen-dashboard .portfolio-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: last baseline; gap: 12px; margin-bottom: 8px; }
 .screen-dashboard .portfolio-currency-selector { grid-column: 1 / -1; }
 .screen-dashboard .portfolio-demo-note { margin: 0 0 12px; font-size: 11px; color: #737373; }
 .screen-dashboard .portfolio-chart { margin: 8px 0; }
