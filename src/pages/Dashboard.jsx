@@ -50,7 +50,7 @@ const MastercardIcon = ({ size = 32, className = '' }) => (
 import './Dashboard.css'
 
 // Fixed investment portfolio amount, independent of account balances.
-const INVESTMENT_PORTFOLIO_AMOUNT = 2347865
+const INVESTMENT_PORTFOLIO_AMOUNT = 2347865.33
 
 // Illustrative portfolio curves, independent of the actual account balance.
 const tradingPreview = {
