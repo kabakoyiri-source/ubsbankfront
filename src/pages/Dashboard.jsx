@@ -49,6 +49,9 @@ const MastercardIcon = ({ size = 32, className = '' }) => (
 )
 import './Dashboard.css'
 
+// Fixed investment portfolio amount, independent of account balances.
+const INVESTMENT_PORTFOLIO_AMOUNT = 2347865
+
 // Illustrative portfolio curves, independent of the actual account balance.
 const tradingPreview = {
   chf: { percent: 0.84, gain: 1043, points: '0,90 40,95 80,65 120,70 160,45 200,60 240,55 280,45 320,35' },
@@ -255,7 +258,7 @@ function Dashboard() {
       <div className="trading-portfolio">
         <div className="portfolio-header">
           <span className="portfolio-dot"></span>
-          <span className="portfolio-title">Portefeuille de Trading</span>
+          <span className="portfolio-title">Compte Principal</span>
         </div>
 
         <div className="portfolio-main">
@@ -339,7 +342,7 @@ function Dashboard() {
         </div>
 
         <div className="custody-row">
-          <span>Compte de garde</span>
+          <span>Compte Principal</span>
           <span>{selectedCurrency.toUpperCase()} {formatAmount(adminBalance[selectedCurrency])}</span>
         </div>
       </div>
@@ -353,8 +356,8 @@ function Dashboard() {
           <div className="favorite-left">
             <span className="favorite-icon"><FiLayers size={24} aria-hidden="true" /></span>
             <div>
-              <div className="favorite-label">Compte CHF</div>
-              <div className="favorite-amount">CHF {formatAmount(adminBalance.chf)}</div>
+              <div className="favorite-label">Portefeuille d'investissement</div>
+              <div className="favorite-amount">CHF {formatAmount(INVESTMENT_PORTFOLIO_AMOUNT)}</div>
             </div>
           </div>
           <span className="favorite-arrow">›</span>
